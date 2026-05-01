@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Cloud Disaster Reporter</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Disaster Reporting Portal</h1>
+        <p>Connected to AWS Cloud Services</p>
+        
+        <form id="reportForm" enctype="multipart/form-data">
+            <input type="text" id="location" placeholder="Location" required>
+            <select id="type">
+                <option value="Flood">Flood</option>
+                <option value="Fire">Fire</option>
+                <option value="Earthquake">Earthquake</option>
+            </select>
+            <textarea id="description" placeholder="Describe the situation..."></textarea>
+    
+            <!-- New Image Input -->
+            <label style="font-size: 0.8rem; color: #7f8c8d;">Upload Evidence Image:</label>
+            <input type="file" id="imageFile" accept="image/*">
+    
+            <button type="submit">Submit Report with Image</button>
+        </form>
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="/dashboard" style="color: #3498db; text-decoration: none; font-weight: bold;">View All Submitted Reports →</a>
+        </div>
+
+
+        <div id="response"></div>
+    </div>
+
+    <script>
+    document.getElementById('reportForm').onsubmit = async (e) => {
+        e.preventDefault();
+        
+        // Using FormData to handle files
+        const formData = new FormData();
+        formData.append('location', document.getElementById('location').value);
+        formData.append('type', document.getElementById('type').value);
+        formData.append('description', document.getElementById('description').value);
+        
+        const fileInput = document.getElementById('imageFile');
+        if (fileInput.files[0]) {
+            formData.append('image', fileInput.files[0]);
+        }
+
+        const res = await fetch('/report', {
+            method: 'POST',
+            body: formData // No headers needed for FormData
+        });
+        const result = await res.json();
+        document.getElementById('response').innerText = result.message;
+     };
+    </script>
+</body>
+</html>
